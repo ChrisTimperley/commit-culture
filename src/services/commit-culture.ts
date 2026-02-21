@@ -26,14 +26,14 @@ export class CommitCultureService {
     from: Date,
     to: Date
   ): Promise<AnalysisReport> {
-    const [pullRequests, commits, issues, allBranchesCommitCounts, branches] =
-      await Promise.all([
-        this.github.getPullRequestsSince(owner, repo, from, to),
-        this.github.fetchCommitsForDefaultBranch(owner, repo, from, to),
-        this.github.getIssuesSince(owner, repo, from, to),
-        this.github.getCommitCountsAcrossBranches(owner, repo, from, to),
-        this.github.fetchBranches(owner, repo, from, to),
-      ]);
+    const [pullRequests, commits, issues, branchResult] = await Promise.all([
+      this.github.getPullRequestsSince(owner, repo, from, to),
+      this.github.fetchCommitsForDefaultBranch(owner, repo, from, to),
+      this.github.getIssuesSince(owner, repo, from, to),
+      this.github.fetchBranchesAndCommitCounts(owner, repo, from, to),
+    ]);
+
+    const { branches, commitCounts: allBranchesCommitCounts } = branchResult;
 
     // Aggregate contributor data
     const contributors = this.aggregateContributors(
